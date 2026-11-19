@@ -22,7 +22,6 @@ Cung cấp REST API cho quản lý tài sản và các quy trình mua sắm, đi
 - PostgreSQL 16 chạy bằng Docker
 - Drizzle ORM
 - JWT
-- Vitest
 - Docker Compose
 
 ### Yêu cầu
@@ -91,8 +90,6 @@ make infra-clean
 npm run build
 npm run start:prod
 npm run lint
-npm run test
-npm run test:e2e
 ```
 
 ## Mobile
