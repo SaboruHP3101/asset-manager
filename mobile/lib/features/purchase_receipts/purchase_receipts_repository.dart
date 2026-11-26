@@ -8,9 +8,7 @@ import '../purchase_requests/purchase_requests_repository.dart';
 import 'purchase_receipt_models.dart';
 
 class PurchaseReceiptsRepository {
-  PurchaseReceiptsRepository({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
-
-  final Dio _dio;
+  final _dio = ApiClient.instance.dio;
 
   Future<List<PurchaseReceiptProgress>> findOrderProgress(
     String orderId,

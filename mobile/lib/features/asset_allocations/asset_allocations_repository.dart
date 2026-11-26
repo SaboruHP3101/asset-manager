@@ -1,13 +1,9 @@
-import 'package:dio/dio.dart';
-
 import '../../core/network/api_client.dart';
 import '../purchase_requests/purchase_requests_repository.dart';
 import 'asset_allocation_models.dart';
 
 class AssetAllocationsRepository {
-  AssetAllocationsRepository({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
-
-  final Dio _dio;
+  final _dio = ApiClient.instance.dio;
 
   Future<List<AssetAllocationTask>> findQueue() async {
     final response = await _dio.get<List<dynamic>>('/asset-allocations/queue');

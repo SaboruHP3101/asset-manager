@@ -4,9 +4,7 @@ import '../../core/network/api_client.dart';
 import 'chat_models.dart';
 
 class ChatRepository {
-  ChatRepository({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
-
-  final Dio _dio;
+  final _dio = ApiClient.instance.dio;
 
   Future<ChatReply> ask(
     String message,

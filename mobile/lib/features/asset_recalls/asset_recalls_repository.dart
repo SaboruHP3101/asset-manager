@@ -1,11 +1,7 @@
-import 'package:dio/dio.dart';
-
 import '../../core/network/api_client.dart';
 
 class AssetRecallsRepository {
-  AssetRecallsRepository({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
-
-  final Dio _dio;
+  final _dio = ApiClient.instance.dio;
 
   Future<Map<String, dynamic>> create({
     required String assetId,

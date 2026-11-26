@@ -7,9 +7,7 @@ import '../../core/storage/token_storage.dart';
 import 'depreciation_models.dart';
 
 class DepreciationsRepository {
-  DepreciationsRepository({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
-
-  final Dio _dio;
+  final _dio = ApiClient.instance.dio;
   static const _path = '/asset-depreciations/periods';
 
   Future<List<DepreciationPeriod>> findAll() async {

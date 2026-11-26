@@ -1,5 +1,3 @@
-import 'package:dio/dio.dart';
-
 import '../network/api_client.dart';
 
 class AuthenticatedProfile {
@@ -31,11 +29,9 @@ class AuthenticatedProfile {
 }
 
 class AuthSession {
-  AuthSession({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
-
   static final instance = AuthSession();
 
-  final Dio _dio;
+  final _dio = ApiClient.instance.dio;
   AuthenticatedProfile? profile;
 
   Future<AuthenticatedProfile> load({bool force = false}) async {

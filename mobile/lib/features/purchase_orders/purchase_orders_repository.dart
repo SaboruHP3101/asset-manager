@@ -1,13 +1,9 @@
-import 'package:dio/dio.dart';
-
 import '../../core/network/api_client.dart';
 import '../purchase_requests/purchase_requests_repository.dart';
 import 'purchase_order_models.dart';
 
 class PurchaseOrdersRepository {
-  PurchaseOrdersRepository({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
-
-  final Dio _dio;
+  final _dio = ApiClient.instance.dio;
 
   Future<List<EligiblePurchaseOrderItem>> findEligibleRequests() async {
     final response = await _dio.get<List<dynamic>>(

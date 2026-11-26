@@ -1,12 +1,8 @@
-import 'package:dio/dio.dart';
-
 import '../../core/network/api_client.dart';
 import 'my_requests_data.dart';
 
 class MyRequestsRepository {
-  MyRequestsRepository({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
-
-  final Dio _dio;
+  final _dio = ApiClient.instance.dio;
 
   /// Loads the personal and assigned queues in parallel.
   Future<MyRequestsData> load() async {
