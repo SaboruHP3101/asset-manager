@@ -7,7 +7,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { and, asc, DrizzleQueryError, eq, inArray, isNull } from 'drizzle-orm';
+import { asc, DrizzleQueryError, eq, inArray } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import * as schema from '../db/schema.js';
 import { DRIZZLE } from '../drizzle/drizzle.module.js';
@@ -23,10 +23,27 @@ export class AssetCategoriesService {
   ) {}
 
   async create(createAssetCategoryDto: CreateAssetCategoryDto) {
+    const parent = createAssetCategoryDto.parentCategoryId
+      ? await this.findOne(createAssetCategoryDto.parentCategoryId)
+      : null;
+
+    if (parent?.parentCategoryId) {
+      throw new BadRequestException(
+        'Danh mục tài sản chỉ có hai cấp: chỉ được thêm danh mục con cho danh mục gốc.',
+      );
+    }
+
     try {
       const [newAssetCategory] = await this.db
         .insert(schema.assetCategories)
-        .values(createAssetCategoryDto)
+        .values({
+          ...createAssetCategoryDto,
+          managementOwner:
+            parent?.managementOwner ?? createAssetCategoryDto.managementOwner,
+          trackingMode:
+            parent?.trackingMode ?? createAssetCategoryDto.trackingMode,
+          isPurchaseOption: true,
+        })
         .returning();
 
       return new AssetCategory(newAssetCategory);
@@ -77,8 +94,6 @@ export class AssetCategoriesService {
   }
 
   async update(id: string, updateAssetCategoryDto: UpdateAssetCategoryDto) {
-    await this.requireRoot(id);
-
     try {
       const [updatedAssetCategory] = await this.db
         .update(schema.assetCategories)
@@ -88,12 +103,7 @@ export class AssetCategoriesService {
           description: updateAssetCategoryDto.description,
           updatedAt: new Date(),
         })
-        .where(
-          and(
-            eq(schema.assetCategories.id, id),
-            isNull(schema.assetCategories.parentCategoryId),
-          ),
-        )
+        .where(eq(schema.assetCategories.id, id))
         .returning();
 
       if (!updatedAssetCategory) {
@@ -122,8 +132,6 @@ export class AssetCategoriesService {
   }
 
   async remove(id: string, force = false) {
-    await this.requireRoot(id);
-
     if (!force) {
       const children = await this.db
         .select({
@@ -181,12 +189,7 @@ export class AssetCategoriesService {
       } else {
         deletedAssetCategories = await this.db
           .delete(schema.assetCategories)
-          .where(
-            and(
-              eq(schema.assetCategories.id, id),
-              isNull(schema.assetCategories.parentCategoryId),
-            ),
-          )
+          .where(eq(schema.assetCategories.id, id))
           .returning({ deletedId: schema.assetCategories.id });
       }
     } catch (error: unknown) {
@@ -214,15 +217,5 @@ export class AssetCategoriesService {
     }
 
     return { deleted: true };
-  }
-
-  private async requireRoot(id: string) {
-    const category = await this.findOne(id);
-
-    if (category.parentCategoryId !== null) {
-      throw new BadRequestException(
-        'Chỉ được quản lý danh mục tài sản cấp gốc.',
-      );
-    }
   }
 }

@@ -29,9 +29,11 @@ import {
 
 export default function AssetCategoryDialog({
   category,
+  parent,
   onClose,
 }: {
   category: AssetCategory | null;
+  parent?: AssetCategory | null;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -46,13 +48,15 @@ export default function AssetCategoryDialog({
       code: category?.code ?? "",
       name: category?.name ?? "",
       description: category?.description ?? "",
-      managementOwner: category?.managementOwner ?? "it",
-      trackingMode: category?.trackingMode ?? "individual_asset",
+      managementOwner:
+        category?.managementOwner ?? parent?.managementOwner ?? "it",
+      trackingMode:
+        category?.trackingMode ?? parent?.trackingMode ?? "individual_asset",
     },
   });
   const save = useMutation({
     mutationFn: (values: CategoryFormValue) =>
-      saveAssetCategory(values, category?.id),
+      saveAssetCategory(values, category?.id, parent?.id),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: ["asset-categories"] });
       queryClient.invalidateQueries({ queryKey: ["asset-options"] });
@@ -77,12 +81,18 @@ export default function AssetCategoryDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {category ? "Chỉnh sửa danh mục" : "Thêm danh mục"}
+            {category
+              ? "Chỉnh sửa danh mục"
+              : parent
+                ? "Thêm danh mục con"
+                : "Thêm danh mục"}
           </DialogTitle>
           <DialogDescription>
             {category
               ? "Lưu ý: Đơn vị quản lý và chế độ theo dõi sẽ không thể sửa được sau khi tạo."
-              : "Tạo danh mục tài sản."}
+              : parent
+                ? `Thuộc danh mục ${parent.code} — ${parent.name}. Đơn vị quản lý và chế độ theo dõi lấy theo danh mục cha.`
+                : "Tạo danh mục tài sản."}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -152,7 +162,9 @@ export default function AssetCategoryDialog({
                       onValueChange={(value) => {
                         if (value) field.onChange(value);
                       }}
-                      disabled={Boolean(category) || save.isPending}
+                      disabled={
+                        Boolean(category) || Boolean(parent) || save.isPending
+                      }
                     >
                       <SelectTrigger
                         id={select.name}

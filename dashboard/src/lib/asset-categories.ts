@@ -50,7 +50,11 @@ export function getAssetCategories(signal?: AbortSignal) {
   return request<AssetCategory[]>("/asset-categories", { signal });
 }
 
-export function saveAssetCategory(values: CategoryFormValue, id?: string) {
+export function saveAssetCategory(
+  values: CategoryFormValue,
+  id?: string,
+  parentCategoryId?: string
+) {
   const { code, name, description, managementOwner, trackingMode } = values;
 
   return request<AssetCategory>(
@@ -60,7 +64,14 @@ export function saveAssetCategory(values: CategoryFormValue, id?: string) {
       body: JSON.stringify(
         id
           ? { code, name, description }
-          : { code, name, description, managementOwner, trackingMode }
+          : {
+              code,
+              name,
+              description,
+              managementOwner,
+              trackingMode,
+              parentCategoryId,
+            }
       ),
     }
   );

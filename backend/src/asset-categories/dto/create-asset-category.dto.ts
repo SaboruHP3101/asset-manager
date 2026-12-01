@@ -3,6 +3,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   Matches,
 } from 'class-validator';
@@ -26,6 +27,11 @@ export class CreateAssetCategoryDto {
   @IsString()
   @IsOptional()
   description?: string;
+
+  /** Danh mục cha; bỏ trống để tạo danh mục cấp gốc. */
+  @IsUUID()
+  @IsOptional()
+  parentCategoryId?: string;
 
   @IsIn(['it', 'procurement'])
   managementOwner: 'it' | 'procurement';

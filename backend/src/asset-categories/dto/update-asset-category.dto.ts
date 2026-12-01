@@ -5,5 +5,6 @@ export class UpdateAssetCategoryDto extends PartialType(
   OmitType(CreateAssetCategoryDto, [
     'managementOwner',
     'trackingMode',
+    'parentCategoryId',
   ] as const),
 ) {}
